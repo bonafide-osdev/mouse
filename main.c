@@ -9,8 +9,6 @@
  *
  */
 
-
-
 #include "os.h"
 #include "diag.h"
 #include "types.h"
@@ -19,9 +17,6 @@
 #include "malloc.h"
 #include "console.h"
 #include "mouse.h"
-
-
-
 
 struct mouse_t mouse;
 
@@ -112,15 +107,6 @@ printf_bochs("dx=%i, dy=%i, dz=%i\n", dx, dy, dz);*/
 
 
 }
-
-
-
-
-
-
-
-
-
 
 void entry(void) {
 
