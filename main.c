@@ -15,7 +15,7 @@
 #include "io.h"
 #include "threads.h"
 #include "malloc.h"
-#include "console.h"
+#include "console/console.h"
 #include "mouse.h"
 
 struct mouse_t mouse;
