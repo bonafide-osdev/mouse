@@ -146,9 +146,8 @@ dprintf("Mouse status: 0x%x %u %u\n", (unsigned)status, (unsigned)res, (unsigned
 
 	/* (the main thread waits here rather than spinning: nothing is asked of us yet) */
 	while (1) {
-		thread_num sender;
-		u32 code;
-		receive_ipc(&sender, &code, NULL, 0, NULL, 0);
+		struct ipc_mesg ipc_in = { .to = INVALID_PID };
+		receive_ipc(&ipc_in);
 	}
 
 }
