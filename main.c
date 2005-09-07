@@ -136,7 +136,7 @@ void entry(void) {
 printf_bochs("Mouse status: 0x%x %u %u\n", (unsigned)status, (unsigned)res, (unsigned)sample);
 dprintf("Mouse status: 0x%x %u %u\n", (unsigned)status, (unsigned)res, (unsigned)sample);
 
-		create_thread(psmouse_interrupt_handler, 1024, "", NULL);
+		create_thread(psmouse_interrupt_handler, 8192, "", NULL);
 
 		enable_mouse();
 
