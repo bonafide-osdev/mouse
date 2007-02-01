@@ -3,5 +3,5 @@
 // is copyright 2006 ScottNZ LTD, ALL RIGHTS RESERVED
 // this code is covered by the BGL (BFOS Global License)
 
-#include "os/os.h"
+#include "sys/os.h"
 #include "devmgr/devmgr.h"
