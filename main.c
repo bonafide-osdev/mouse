@@ -6,6 +6,6 @@
 #include "os/os.h"
 #include "devmgr/devmgr.h"
 
-void entry(void){
+int main(void){
 	// (there's nothing here yet: the program ends)
 }
