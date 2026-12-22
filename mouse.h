@@ -28,6 +28,17 @@
 
 
 /*
+ * Keyboard controller command byte: interrupts for neither, or for either.
+ * (All of them translate scan codes, and say the BIOS's test passed)
+ */
+#define KBD_MODE_POLLED		0x44
+#define KBD_MODE_KEYBOARD	0x45
+#define KBD_MODE_MOUSE		0x46
+
+
+
+
+/*
  * Protocol managed by this driver
  */
 #define PS2		0
@@ -47,6 +58,7 @@ void	enable_mouse (void);
 u8		kbd_read_data (void);
 void	kbd_send_command (u8 cmd);
 void	kbd_send_data (u8 val);
+void	kbd_set_mode (u8 mode);
 int	probe_mouse (struct mouse_t *mouse);
 void	wait_clean_state (void);
 

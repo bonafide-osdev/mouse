@@ -30,10 +30,8 @@ void wait_clean_state (void) {
 		timeout--;
 	}*/
 
-	while ((inportb(KBD_STATUS_REG) & KBD_INPUT_BUFFER_FULL) && timeout) {
+	while ((inportb(KBD_STATUS_REG) & KBD_OUTPUT_BUFFER_FULL) && timeout) {
 		inportb(KBD_DATA_REG);
-		if (inportb(KBD_STATUS_REG) & KBD_MOUSE_OUTPUT_BUFFER_FULL)
-			inportb(KBD_DATA_REG);
 		timeout--;
 	}
 
@@ -177,6 +175,27 @@ u8 kbd_read_data (void) {
 
 
 
+/*
+ * kbd_set_mode
+ *
+ * Write keyboard command byte: which interrupts the controller gives
+ */
+void kbd_set_mode (u8 mode) {
+
+	kbd_send_command(0x60);
+	kbd_send_data(mode);
+
+}
+
+
+
+
+
+
+
+
+
+
 static void mouse_set_sample_rate (u8 val) {
 
 	kbd_send_command(0xd4);
@@ -228,7 +247,12 @@ static u8 mouse_get_id (void) {
 int probe_mouse (struct mouse_t *mouse) {
 
 	u8 res, res1, device_ID;
+	int tries = 3;
 
+
+	/* The controller answers through the keyboard's port, so with interrupts
+	 * on, lconsole would take our answers for keys */
+	kbd_set_mode(KBD_MODE_POLLED);
 
 	/* Disable keyboard */
 	kbd_send_command(0xad);
@@ -236,14 +260,17 @@ int probe_mouse (struct mouse_t *mouse) {
 	/* Enable mouse interface */
 	kbd_send_command(0xa8);
 
-	/* Mouse interface test */
-	kbd_send_command(0xa9);
-	res = kbd_read_data();
+	/* Mouse interface test (again if it fails: lconsole could have been
+	 * reading a key from before the interrupts were off) */
+	do {
+		wait_clean_state();
+		kbd_send_command(0xa9);
+		res = kbd_read_data();
+	} while (res && --tries);
 	if (res) {
 		/* Test failed */
 		printf_bochs("Mouse interface test failed\n");
 		dprintf("Mouse interface test failed\n");
-		kbd_send_command(0xae);   /* Re-enable keyboard */
 		return 0;
 	}
 
@@ -257,7 +284,6 @@ int probe_mouse (struct mouse_t *mouse) {
 	if ((res != ACK) || (res1 != 0xaa)) {
 		printf_bochs("Mouse didn't answer to RESET (0x%x, 0x%x)\n", (unsigned)res, (unsigned)res1);
 		dprintf("Mouse didn't answer to RESET (0x%x, 0x%x)\n", (unsigned)res, (unsigned)res1);
-		kbd_send_command(0xae);   /* Re-enable keyboard */
 		return 0;
 	}
 
@@ -292,9 +318,6 @@ int probe_mouse (struct mouse_t *mouse) {
 
 void enable_mouse (void) {
 
-	u8 res;
-
-
 	kbd_send_command(0xd4);
 	kbd_send_data(0xf4);   /* Enable device */
 	if (kbd_read_data() != ACK) {
@@ -302,13 +325,7 @@ void enable_mouse (void) {
 		printf_bochs("WARNING: no ACK from mouse\n");
 	}
 
-	/* Read keyboard command byte (it isn't used yet: the new one is written whole) */
-	kbd_send_command(0x20);
-	res = kbd_read_data();
-	(void)res;
-
-	/* Write keyboard command byte */
-	kbd_send_command(0x60);
-	kbd_send_data(0x47);   /* Enable mouse interrupts */
+	/* Enable mouse interrupts */
+	kbd_set_mode(KBD_MODE_KEYBOARD | KBD_MODE_MOUSE);
 
 }

@@ -140,9 +140,14 @@ dprintf("Mouse status: 0x%x %u %u\n", (unsigned)status, (unsigned)res, (unsigned
 
 		enable_mouse();
 
-		kbd_send_command(0xae);   /* Re-enable keyboard */
+	} else {
+
+		/* Leave the keyboard as lconsole needs it */
+		kbd_set_mode(KBD_MODE_KEYBOARD);
 
 	}
+
+	kbd_send_command(0xae);   /* Re-enable keyboard */
 
 	/* (the main thread waits here rather than spinning: nothing is asked of us yet) */
 	while (1) {
